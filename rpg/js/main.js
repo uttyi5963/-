@@ -4,7 +4,7 @@
 
 // ビルド版。タイトル画面に 小さく 表示し、端末が 最新コードに
 // 更新できているか 一目で わかるようにする (キャッシュ確認用)。
-const BUILD_VERSION = "v2026.07.20a";
+const BUILD_VERSION = "v2026.12.05a";
 
 class TitleScene {
   constructor() {
@@ -654,7 +654,7 @@ function recoverFromError() {
 }
 
 // じどうテストよう フック
-window.CK = { G, Gfx, Input, AudioSys, DATA, SPR };
+window.CK = { G, Gfx, Input, AudioSys, DATA, SPR, Grok };
 window.CKDEBUG = {
   noEncounters: false, // テストよう: ランダムエンカウントを とめる
   warp(map, x, y) {

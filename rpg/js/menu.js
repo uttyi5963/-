@@ -1143,6 +1143,7 @@ class ConfigScene {
       ["おと", AudioSys.muted ? "OFF" : "ON", "BGMと こうかおん (Mキーでも きりかえ)"],
       ["がめんカラー", c.gbc ? "GBカラー" : "クラシック", "GBC風の いろどりに きりかえ"],
       ["たびのこころえ", "みる", "あそびかたの かんたんガイド"],
+      ["ほしのささやき", "きく", "いまの 章と 場所に あった ヒント"],
     ];
   }
 
@@ -1156,6 +1157,18 @@ class ConfigScene {
     else if (i === 5) AudioSys.toggleMute();
     else if (i === 6) c.gbc = !c.gbc;
     else if (i === 7) { AudioSys.sfx("confirm"); G.push(new HelpScene()); return; }
+    else if (i === 8) {
+      AudioSys.sfx("confirm");
+      const fb = (typeof Grok !== "undefined" && Grok.objectiveText)
+        ? Grok.objectiveText() : "クエストちょうを みてみよう";
+      try {
+        if (typeof Grok !== "undefined" && Grok.speak) Grok.speak("hint", fb);
+        else G.push(new MessageScene(fb));
+      } catch (e) {
+        G.push(new MessageScene(fb));
+      }
+      return;
+    }
     AudioSys.sfx("cursor");
   }
 
@@ -1168,15 +1181,15 @@ class ConfigScene {
   }
 
   draw() {
-    Gfx.window(30, 38, 260, 216);
-    Gfx.text("コンフィグ", 44, 46);
+    Gfx.window(16, 4, 288, 268);
+    Gfx.text("コンフィグ", 32, 14);
     this.rows().forEach(([name, val], i) => {
-      const y = 72 + i * 26;
-      Gfx.text(name, 58, y, 3, 11);
-      Gfx.textR(val, 276, y, 3, 11);
-      if (i === this.sel) Gfx.cursor(44, y + 3);
+      const y = 36 + i * 24;
+      Gfx.text(name, 48, y, 3, 11);
+      Gfx.textR(val, 292, y, 3, 11);
+      if (i === this.sel) Gfx.cursor(32, y + 3);
     });
-    Gfx.text(this.rows()[this.sel][2], 40, 234, 3, 9);
+    Gfx.text(this.rows()[this.sel][2], 28, 256, 3, 9);
   }
 }
 

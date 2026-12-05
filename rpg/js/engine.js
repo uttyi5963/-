@@ -1152,8 +1152,14 @@ function runScript(ops, onDone) {
         continue;
       }
       if (op.rumor) {
+        // プロキシが無ければ、今まで通りの静的なうわさ。失敗しても同じ。
         const r = DATA.rumors[Math.floor(Math.random() * DATA.rumors.length)];
-        G.push(new MessageScene(r, next));
+        try {
+          if (typeof Grok !== "undefined" && Grok.speak) Grok.speak("rumor", r, next);
+          else G.push(new MessageScene(r, next));
+        } catch (e) {
+          G.push(new MessageScene(r, next));
+        }
         return;
       }
       if (op.recap) {
