@@ -33,25 +33,25 @@ npx wrangler deploy
 
 最後に `https://crystal-knights-grok.….workers.dev` のような URL が出ます。
 
-6. ブラウザでその URL を開きます。`{"ok":true,"model":"grok-4.7","configured":true}` のように出れば成功です。`configured` が `false` のときは、手順4のキー登録をもう一度行ってください。
+6. ブラウザでその URL を開きます。`{"ok":true,"model":"grok-4.20-0309-non-reasoning","configured":true}` のように出れば成功です。`configured` が `false` のときは、手順4のキー登録をもう一度行ってください。公開中の窓口は `https://crystal-knights-grok.uttyi5963.workers.dev` です。
 
 ## ゲームに URL を入れる
 
-`rpg/js/grok-config.js` の、この1行だけを書き換えます。
+`rpg/js/grok-config.js` には、公開中の窓口がすでに入っています。
 
 ```javascript
-const GROK_PROXY_URL = "https://ここにコピーしたURL";
+const GROK_PROXY_URL = "https://crystal-knights-grok.uttyi5963.workers.dev";
 ```
 
-空の `""` に戻すと、Grok は呼ばれず、いつもの文章だけになります。書き換えたファイルを、サイトの出し方に反映してください。このリポジトリでは `rpg` フォルダが GitHub Pages に出ます。
+空の `""` に戻すと、Grok は呼ばれず、いつもの文章だけになります。窓口を出し直したときは、その URL をこの1行に貼り、サイトの出し方に反映してください。このリポジトリでは `rpg` フォルダが GitHub Pages に出ます。
 
 ## モデルを変える
 
-`wrangler.toml` の `XAI_MODEL` がモデル名です。初期値は、xAI のチャット用モデル `grok-4.7` です。変えたあとは、もう一度 `npx wrangler deploy` します。
+`wrangler.toml` の `XAI_MODEL` がモデル名です。いまは考えないモデル `grok-4.20-0309-non-reasoning` です。変えたあとは、もう一度 `npx wrangler deploy` します。
+
+`grok-4.7` は返事の前に考えるため、1回あたり約15秒かかりました。ゲームは約5秒、この窓口は4.5秒で待つのをやめるので、間に合いません。`grok-4.7` は `reasoning_effort` の `none`（考えない）を受け付けないので、考えないモデルに切り替え、`REASONING_EFFORT` は `omit`（この項目を送らない）にしています。
 
 `MAX_TOKENS` は返答の長さの上限です（コード側で最大 512 に切り詰めます）。ゲームに出す文字は、さらに3行・各22文字まで切ります。
-
-`REASONING_EFFORT` は `low` のままにしてください。`high` だと考える時間が長く、ゲームは約5秒で待つのをやめて、いつもの文章に戻ります。この項目を送らないようにするときは `omit` にします。
 
 ヒントがいつもいつもの文章になるときは、Worker の URL が `grok-config.js` に入っているか、キー登録が済んでいるか、`configured` が `true` かを見てください。
 
