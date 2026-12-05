@@ -18,7 +18,7 @@ python3 -m http.server 8000
 
 **iPhone/iPad**: SafariでURLを開き 共有→「ホーム画面に追加」で全画面アプリとして遊べます(PWA対応・オフライン可)。App Store配信の手順は [`ios/README-ios.md`](ios/README-ios.md) を参照。
 
-Grok（xAI）でヒントと酒場のうわさを出す任意機能があります。URLを空のままにしておけば、今まで通りの文章で遊べます。つなぎかたは下の「Grokでヒントとうわさ」を見てください。
+Grok（xAI）でヒントと酒場のうわさを出します。つなぎ先は `rpg/js/grok-config.js` の公開済み窓口です。その1行を `""` に戻すと、今まで通りの文章だけで遊べます。くわしくは下の「Grokでヒントとうわさ」を見てください。
 
 ## そうさ
 
@@ -164,7 +164,7 @@ Grok（xAI）でヒントと酒場のうわさを出す任意機能がありま�
 
 ## Grokでヒントとうわさ
 
-Grok（xAI）が、いまの章に合わせた短い文を書く任意機能です。APIキーはゲームの中に置きません。空の設定のままなら、今まで通りの文章だけが出ます。
+Grok（xAI）が、いまの章に合わせた短い文を書きます。APIキーはゲームの中に置きません。`rpg/js/grok-config.js` には公開済みの窓口 URL が入っています。その行を `""` に戻すと、今まで通りの文章だけが出ます。
 
 ### 何が変わるか / What it does
 
@@ -177,15 +177,13 @@ Grok（xAI）が、いまの章に合わせた短い文を書く任意機能で�
 
 ### URLの入れ方
 
-1. 下の手順で Worker を公開し、`https://….workers.dev` のような URL をコピーします。
-2. `rpg/js/grok-config.js` を開き、この1行だけを書き換えます。
+公開中の窓口は次の URL です。`rpg/js/grok-config.js` には、すでにこのアドレスが入っています。
 
 ```javascript
-const GROK_PROXY_URL = "https://ここにコピーしたURL";
+const GROK_PROXY_URL = "https://crystal-knights-grok.uttyi5963.workers.dev";
 ```
 
-3. このファイルを、サイトの出し方（GitHub Pages は `rpg` フォルダ）に反映します。`""` に戻すと、またいつもの文章だけになります。
-4. APIキー（`xai-` で始まる文字列）は、このファイルにも他のゲームのファイルにも書かないでください。
+`""` に戻してサイトに反映すると、またいつもの文章だけになります。APIキー（`xai-` で始まる文字列）は、このファイルにも他のゲームのファイルにも書かないでください。窓口を出し直すときは、下の手順で出た URL をこの1行に貼ります。
 
 ### Workerの出し方（プログラミングに慣れていない人向け）
 
@@ -210,9 +208,9 @@ npx wrangler secret put XAI_API_KEY
 npx wrangler deploy
 ```
 
-終わると `https://crystal-knights-grok.….workers.dev` のような URL が出ます。それを上の `GROK_PROXY_URL` に貼ります。ブラウザでその URL を開いて `{"ok":true,...}` と出れば、窓口は動いています。`configured` が `true` ならキーも入っています。
+終わると `https://….workers.dev` のような URL が出ます。それを上の `GROK_PROXY_URL` に貼ります。ブラウザでその URL を開いて `{"ok":true,...}` と出れば、窓口は動いています。`configured` が `true` ならキーも入っています。いま動いている窓口は `https://crystal-knights-grok.uttyi5963.workers.dev` です。
 
-モデルを変えるときは `grok-proxy/wrangler.toml` の `XAI_MODEL` を書き換え（初期値は `grok-4.7`）、もう一度 `npx wrangler deploy` します。ヒントがいつもいつもの文章に戻るときは、返答が5秒に間に合っていません。`REASONING_EFFORT` は `low` のままにしてください。
+使うモデルは `grok-4.20-0309-non-reasoning` です。`grok-4.7` は返事の前に考えるため、1回あたり約15秒かかりました。ゲームは約5秒、窓口は4.5秒で待つのをやめるので間に合いません。さらに `grok-4.7` は「考えない」（`reasoning_effort` の `none`）を受け付けません。そのため考えないモデルに切り替え、`wrangler.toml` の `REASONING_EFFORT` は `omit`（その項目を送らない）にしています。モデルを変えるときは `XAI_MODEL` を書き換えて、もう一度 `npx wrangler deploy` します。
 
 同じ人から1分間に12回を超えると、窓口は Grok を呼ばず、ゲームはいつもの文章に戻ります。これは使いすぎで料金が増えないようにするためです。
 

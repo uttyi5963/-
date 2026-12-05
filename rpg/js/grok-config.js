@@ -1,14 +1,8 @@
 // ============================================================
 // クリスタルナイツ - Grok の つなぎ先
 //
-// ★ 書きかえるのは、下の "" のなかだけです。
-//   空のままなら、ゲームは今まで通りのせりふを使います。
-//   Cloudflare Worker を公開したあと、表示された URL を貼ります。
-//
-//   例:
-//   const GROK_PROXY_URL = "https://crystal-knights-grok.xxxx.workers.dev";
-//
+// ★ 公開中の窓口です。"" に戻すと、ゲームは今まで通りのせりふだけを使います。
 //   APIキー（xai- で始まる文字列）は、ここに書かないでください。
-//   キーは Worker 側の秘密として登録します。手順は README にあります。
+//   キーは Worker 側の秘密です。手順は README にあります。
 // ============================================================
-const GROK_PROXY_URL = "";
+const GROK_PROXY_URL = "https://crystal-knights-grok.uttyi5963.workers.dev";

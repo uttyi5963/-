@@ -158,9 +158,10 @@ try {
     await new Promise((r) => setTimeout(r, 100));
   }
 
-  console.log("== プロキシ無し ==");
+  console.log("== 公開した窓口と、失敗時の静的文 ==");
   const boot = await evaluate(`(() => {
     const top = G.top() && G.top().constructor.name;
+    window.__origFetch = window.fetch;
     return {
       top,
       url: (typeof GROK_PROXY_URL === "string") ? GROK_PROXY_URL : null,
@@ -170,35 +171,38 @@ try {
     };
   })()`);
   check(boot.top === "TitleScene", "タイトルが開く (" + boot.top + ")");
-  check(boot.url === "", "GROK_PROXY_URL は空");
-  check(boot.configured === false, "未設定では Grok を呼ばない");
+  check(boot.url === "https://crystal-knights-grok.uttyi5963.workers.dev", "GROK_PROXY_URL は公開した窓口");
+  check(boot.configured === true, "窓口 URL が入っている");
   check(pageErrors.length === 0, "起動時のエラーなし " + pageErrors.join(" | "));
 
-  const fallback = await evaluate(`(() => {
+  const fallback = await evaluate(`(async () => {
     G.newGame();
+    G.scenes.length = 0;
     let fetched = 0;
-    const orig = window.fetch;
-    window.fetch = function () { fetched++; return orig.apply(this, arguments); };
-    const before = G.scenes.length;
+    window.fetch = () => { fetched++; return Promise.reject(new Error("offline")); };
     runScript([{ rumor: true }]);
+    for (let i = 0; i < 40 && !(G.top() instanceof MessageScene); i++) {
+      await new Promise((r) => setTimeout(r, 25));
+    }
     const top = G.top();
     const text = top && top.pages ? top.pages[0] : "";
-    const known = DATA.rumors.includes(text);
-    window.fetch = orig;
-    G.pop();
-    return { fetched, known, text, pushed: G.scenes.length >= before };
+    return { fetched, known: DATA.rumors.includes(text), scene: top && top.constructor.name };
   })()`);
-  check(fallback.fetched === 0, "うわさは fetch しない");
-  check(fallback.known, "静的なうわさを表示");
+  check(fallback.fetched > 0, "うわさは窓口を呼ぶ");
+  check(fallback.known, "失敗すると静的なうわさ");
 
-  const hintFb = await evaluate(`(() => {
+  const hintFb = await evaluate(`(async () => {
     G.newGame();
+    window.fetch = () => Promise.reject(new Error("offline"));
     const expect = new QuestScene().objective();
     const cfg = new ConfigScene();
     const names = cfg.rows().map((r) => r[0]);
-    cfg.sel = names.length - 1;
-    cfg.toggle(cfg.sel);
+    cfg.toggle(names.length - 1);
+    for (let i = 0; i < 40 && !(G.top() instanceof MessageScene); i++) {
+      await new Promise((r) => setTimeout(r, 25));
+    }
     const top = G.top();
+    window.fetch = window.__origFetch;
     return {
       names,
       text: top && top.pages ? top.pages[0] : "",
@@ -207,7 +211,7 @@ try {
     };
   })()`);
   check(hintFb.names[hintFb.names.length - 1] === "ほしのささやき", "設定の最後がほしのささやき");
-  check(hintFb.scene === "MessageScene", "未設定のヒントはメッセージ");
+  check(hintFb.scene === "MessageScene", "失敗したヒントはメッセージ");
   check(hintFb.text === hintFb.expect, "つぎのもくてきと同じ文");
 
   console.log("\n== モック窓口 ==");
@@ -315,17 +319,26 @@ try {
   check(loading.lines.some((l) => l.includes("ほしよみ")), "待ちのあいだ星読みの表示");
   check(loading.msg === "フォールバック", "A/B相当で静的文に戻る");
 
-  await evaluate(`(() => {
+  await evaluate(`(async () => {
     G.newGame();
     Grok.url = "";
-    CKDEBUG.warp("portinn", 2, 6);
+    Grok.timeoutMs = 5000;
+    window.fetch = () => Promise.reject(new Error("offline"));
+    G.state.map = "portinn";
+    G.state.x = 2;
+    G.state.y = 6;
     G.state.dir = "u";
-    const f = G.scenes.find((s) => s instanceof FieldScene);
+    G.replace(new FieldScene());
+    const f = G.top();
     f.interact();
     const intro = G.top();
     const introText = intro && intro.pages ? intro.pages[0] : "";
     if (intro && intro.onDone) { const done = intro.onDone; G.pop(); done(); }
+    for (let i = 0; i < 40 && !(G.top() instanceof MessageScene); i++) {
+      await new Promise((r) => setTimeout(r, 25));
+    }
     const rumorMsg = G.top();
+    window.fetch = window.__origFetch;
     return {
       intro: introText.includes("うわさずきのモグ"),
       rumor: rumorMsg && rumorMsg.pages ? DATA.rumors.includes(rumorMsg.pages[0]) : false,
