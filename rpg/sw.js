@@ -1,12 +1,13 @@
 // クリスタルナイツ Service Worker
 // 方針: ネットワーク優先 (online なら つねに 最新を配信) + オフライン時は キャッシュに フォールバック。
 // キャッシュ名を バージョンで きりかえ、更新のたび 古いキャッシュを 破棄する。
-const CACHE = "ck-v14";
+const CACHE = "ck-v15";
 const ASSETS = [
   "./", "./index.html", "./manifest.json",
   "./icon-180.png", "./icon-512.png",
   "./js/sprites.js", "./js/data.js", "./js/engine.js",
-  "./js/field.js", "./js/menu.js", "./js/battle.js", "./js/main.js",
+  "./js/field.js", "./js/menu.js", "./js/grok-config.js", "./js/grok.js",
+  "./js/battle.js", "./js/main.js",
 ];
 
 self.addEventListener("install", (e) => {

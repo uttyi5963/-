@@ -1,0 +1,14 @@
+name = "crystal-knights-grok"
+main = "src/index.js"
+compatibility_date = "2024-12-01"
+
+# モデル名はここを書きかえて、もう一度デプロイすると変わります。
+# いまの標準は grok-4.7（xAI のチャット用モデル）。
+# REASONING_EFFORT は low のままがおすすめです。high だと返答が遅く、
+# ゲームは約5秒で待つのをやめて、いつものせりふに戻します。
+# 送らないようにするときは omit にしてください。
+[vars]
+XAI_MODEL = "grok-4.7"
+XAI_API_BASE = "https://api.x.ai/v1"
+MAX_TOKENS = "400"
+REASONING_EFFORT = "low"

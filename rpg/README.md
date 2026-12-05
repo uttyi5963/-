@@ -18,6 +18,8 @@ python3 -m http.server 8000
 
 **iPhone/iPad**: SafariでURLを開き 共有→「ホーム画面に追加」で全画面アプリとして遊べます(PWA対応・オフライン可)。App Store配信の手順は [`ios/README-ios.md`](ios/README-ios.md) を参照。
 
+Grok（xAI）でヒントと酒場のうわさを出す任意機能があります。URLを空のままにしておけば、今まで通りの文章で遊べます。つなぎかたは下の「Grokでヒントとうわさ」を見てください。
+
 ## そうさ
 
 | キー | はたらき |
@@ -159,3 +161,59 @@ python3 -m http.server 8000
 - スプライトは全て文字列ドット絵 (`js/sprites.js`)、外部アセットなし。主人公5人は戦闘専用ポーズ7種(通常/攻撃/魔法/被弾/瀕死/戦闘不能/固有わざ)持ち
 - BGM/SEはWebAudioの矩形波チップチューン (2声・全17曲、すべてオリジナル作曲)
 - `js/data.js` にマップ・モンスター・イベントが宣言的に定義されており拡張しやすい構成
+
+## Grokでヒントとうわさ
+
+Grok（xAI）が、いまの章に合わせた短い文を書く任意機能です。APIキーはゲームの中に置きません。空の設定のままなら、今まで通りの文章だけが出ます。
+
+### 何が変わるか / What it does
+
+- **ほしのささやき** — メニューの「せってい」のいちばん下。いまの章・場所・つぎの目的を Grok に渡し、メッセージ窓3行のヒントが返ります。先の章のネタバレはしないよう、プロキシ側で頼んでいます。URLが空、失敗、約5秒で返事がないときは、クエスト帳の「つぎのもくてき」と同じ文を出します。
+- **酒場のうわさ** — ソレイユの宿にいる「うわさずきのモグ」が話すとき、今の章に合う短いうわさを1つ Grok に頼みます。同じ条件で失敗したときは、もともと入っているうわさから1つ出します。
+- **Star whisper** — Settings → ほしのささやき. Sends the current chapter, place, and objective to Grok and shows a three-line hint. On any failure it shows the quest log's existing "next objective" text.
+- **Tavern rumor** — The rumor-loving Mog in Soleil's inn asks Grok for one short rumor that fits the current chapter. On any failure he tells one of the original static rumors.
+
+待ち時間中は窓に「よんでおる…」と出ます。AかBを押すと、待つのをやめていつもの文に戻ります。セーブや戦闘のルールは変えていません。
+
+### URLの入れ方
+
+1. 下の手順で Worker を公開し、`https://….workers.dev` のような URL をコピーします。
+2. `rpg/js/grok-config.js` を開き、この1行だけを書き換えます。
+
+```javascript
+const GROK_PROXY_URL = "https://ここにコピーしたURL";
+```
+
+3. このファイルを、サイトの出し方（GitHub Pages は `rpg` フォルダ）に反映します。`""` に戻すと、またいつもの文章だけになります。
+4. APIキー（`xai-` で始まる文字列）は、このファイルにも他のゲームのファイルにも書かないでください。
+
+### Workerの出し方（プログラミングに慣れていない人向け）
+
+Grok を呼ぶ小さな窓口を、Cloudflare（無料で使えるネット上の置き場）に出します。使う道具の名前は Wrangler です。黒い画面（ターミナル）に、下の文をそのまま貼り付けます。
+
+1. [Cloudflare](https://dash.cloudflare.com/sign-up) の無料アカウントを作ります。
+2. [xAI のコンソール](https://console.x.ai/) で APIキーを作り、どこかにメモします。このキーは後で1回だけ貼ります。
+3. [Node.js](https://nodejs.org/) の LTS を入れます（インストール済みなら不要です）。
+4. このリポジトリの `grok-proxy` フォルダで、次を実行します。
+
+```bash
+cd grok-proxy
+npx wrangler login
+npx wrangler secret put XAI_API_KEY
+```
+
+`secret put` のあと、画面がキーの入力を待ったら、メモしたキーを貼って Enter です。貼った文字は画面に残しても、ゲームのファイルには書き込まれません。
+
+5. 公開します。
+
+```bash
+npx wrangler deploy
+```
+
+終わると `https://crystal-knights-grok.….workers.dev` のような URL が出ます。それを上の `GROK_PROXY_URL` に貼ります。ブラウザでその URL を開いて `{"ok":true,...}` と出れば、窓口は動いています。`configured` が `true` ならキーも入っています。
+
+モデルを変えるときは `grok-proxy/wrangler.toml` の `XAI_MODEL` を書き換え（初期値は `grok-4.7`）、もう一度 `npx wrangler deploy` します。ヒントがいつもいつもの文章に戻るときは、返答が5秒に間に合っていません。`REASONING_EFFORT` は `low` のままにしてください。
+
+同じ人から1分間に12回を超えると、窓口は Grok を呼ばず、ゲームはいつもの文章に戻ります。これは使いすぎで料金が増えないようにするためです。
+
+手元で試すだけなら、`grok-proxy` に `.dev.vars` というファイルを作り `XAI_API_KEY=あなたのキー` と1行書いて `npx wrangler dev` します。出た `http://localhost:8787` を `GROK_PROXY_URL` に入れると、自分のパソコンだけで試せます。`.dev.vars` は公開しないでください。
