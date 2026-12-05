@@ -1,0 +1,14 @@
+name = "crystal-knights-grok"
+main = "src/index.js"
+compatibility_date = "2024-12-01"
+
+# モデル名はここを書きかえて、もう一度デプロイすると変わります。
+# grok-4.7 は返答の前に考えるため、1回あたり約15秒かかりました。
+# ゲームは約5秒、この窓口は4.5秒で待つのをやめるので、間に合いません。
+# grok-4.7 は reasoning_effort の none を受け付けないため、
+# 考えない grok-4.20-0309-non-reasoning を使い、この項目は送りません（omit）。
+[vars]
+XAI_MODEL = "grok-4.20-0309-non-reasoning"
+XAI_API_BASE = "https://api.x.ai/v1"
+MAX_TOKENS = "400"
+REASONING_EFFORT = "omit"
